@@ -1,67 +1,123 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
-
-body {
-  font-family: 'Space Grotesk', sans-serif;
-  overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+/* Bleu et jaune des cars rapides de Dakar : le bleu porte les liens et les
+   grands aplats, le jaune est réservé à l'action principale. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #eef2fb;
+  --ink: #0f1b3d;
+  --muted: #4a5675;
+  --line: #d3dbec;
+  --brand: #1d3fbb;
+  --on-brand: #ffffff;
+  --panel: #1a39ad;
+  --panel-soft: #d5defb;
+  --sun: #ffc21a;
+  --night: #0f1b3d;
+  --danger: #b3261e;
 }
 
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #7c3aed, #3b82f6);
-  border-radius: 2px;
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0c1530;
+  --surface: #16224a;
+  --ink: #eef2fc;
+  --muted: #aeb9d8;
+  --line: #2c3a69;
+  --brand: #9db2ff;
+  --on-brand: #0c1530;
+  --panel: #1a359c;
+  --danger: #ff9d94;
 }
 
-.grad-text {
-  background: linear-gradient(135deg, #3b82f6 0%, #7c3aed 50%, #a855f7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    @apply font-bold tracking-tight;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+  }
+  .on-panel :focus-visible {
+    outline-color: var(--sun);
+  }
+  ::selection {
+    background: var(--sun);
+    color: var(--night);
+  }
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-wrap px-5 sm:px-8;
+  }
+  .section {
+    @apply py-20 sm:py-28;
+  }
+  .section-title {
+    @apply text-3xl leading-tight sm:text-[2.5rem];
+  }
+  .btn {
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-semibold transition-colors;
+  }
+  .btn-sun {
+    @apply bg-sun text-night hover:bg-white;
+  }
+  .btn-brand {
+    @apply bg-brand text-on-brand hover:bg-ink hover:text-page;
+  }
+  .btn-line {
+    @apply border border-line text-ink hover:border-ink;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink transition-colors hover:bg-surface;
+  }
+  .text-link {
+    @apply font-semibold text-brand underline decoration-2 underline-offset-4 hover:text-ink;
+  }
+  .field {
+    @apply w-full rounded-lg border border-transparent bg-white px-4 py-3 text-night placeholder:text-slate-500;
+  }
 }
-.reveal-left {
-  opacity: 0;
-  transform: translateX(-40px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.reveal-right {
-  opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.visible {
-  opacity: 1 !important;
-  transform: none !important;
-}
-.delay-1 { transition-delay: 0.1s; }
-.delay-2 { transition-delay: 0.2s; }
-.delay-3 { transition-delay: 0.3s; }
-.delay-4 { transition-delay: 0.4s; }
-.delay-5 { transition-delay: 0.5s; }
-.delay-6 { transition-delay: 0.6s; }
-.delay-7 { transition-delay: 0.7s; }
 
-.skill-bar {
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+dialog::backdrop {
+  background: rgb(8 14 34 / 0.72);
 }
-.skill-bar.visible { transform: scaleX(1); }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.4); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: open 0.22s ease-out;
+  }
+  .hero-window {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hero-phone {
+    animation: rise 0.7s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes open {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(32px); }
+  }
 }
-.pulse-dot { animation: pulse-dot 2s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; }
+}

@@ -1,11 +1,12 @@
 export default function Footer() {
   return (
-    <footer className="text-center py-8 border-t border-base-content/10 text-base-content/40 text-sm">
-      <p>
-        Conçu & développé par{' '}
-        <span className="grad-text font-semibold">Pablo.dev</span>{' '}
-        · 2026 · Dakar, Sénégal
-      </p>
+    <footer className="border-t-[1rem] border-sun">
+      <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 text-muted">
+        <p>Conçu et développé par Pablo, Dakar, 2026</p>
+        <a href="#accueil" className="text-link py-2">
+          Retour en haut
+        </a>
+      </div>
     </footer>
   )
 }

@@ -1,136 +1,147 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
-import SectionHeader from './SectionHeader'
-import emailIcon from '../assets/icon/gmail.png'
-import locationIcon from '../assets/icon/broche-de-localisation.png'
-import githubIcon from '../assets/icon/logo-github.png'
+import { email, github } from '../data/profile'
 
-const contactItems = [
-  { icon: emailIcon, label: 'Email', value: 'ppabocha03@gmail.com', href: 'mailto:ppabocha03@gmail.com' },
-  { icon: locationIcon, label: 'Localisation', value: 'Liberté 6 Dakar, Sénégal' },
-  { icon: githubIcon, label: 'GitHub', value: 'github.com/Pabocha', href: 'https://github.com/Pabocha' },
+const empty = { name: '', email: '', message: '' }
+const fields = [
+  { name: 'name', label: 'Nom', type: 'text', autoComplete: 'name' },
+  { name: 'email', label: 'E-mail', type: 'email', autoComplete: 'email' },
+  { name: 'message', label: 'Message', rows: 6 },
 ]
+const bigLink = 'text-xl font-semibold underline decoration-sun decoration-2 underline-offset-4'
+
+function validate(form) {
+  const errors = {}
+  if (!form.name.trim()) errors.name = 'Indiquez votre nom.'
+  if (!form.email.trim()) errors.email = 'Indiquez votre e-mail.'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+    errors.email = 'Vérifiez le format, par exemple nom@domaine.com.'
+  if (!form.message.trim()) errors.message = 'Écrivez votre message.'
+  return errors
+}
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [sent, setSent] = useState(false)
+  const formRef = useRef(null)
+  const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState({})
-  const [sending, setSending] = useState(false)
+  const [status, setStatus] = useState('idle')
+  const [copied, setCopied] = useState(false)
 
-  const validate = () => {
-    const newErrors = {}
-    if (!form.name.trim()) newErrors.name = 'Le nom est requis'
-    if (!form.email.trim()) newErrors.email = "L'email est requis"
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) newErrors.email = 'Email invalide'
-    if (!form.message.trim()) newErrors.message = 'Le message est requis'
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+  const onChange = (event) => {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+    if (status !== 'sending') setStatus('idle')
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!validate()) return
-    setSending(true)
+  const onSubmit = async (event) => {
+    event.preventDefault()
+    const found = validate(form)
+    setErrors(found)
+    const [firstError] = Object.keys(found)
+    if (firstError) {
+      formRef.current.querySelector(`#${firstError}`).focus()
+      return
+    }
+    setStatus('sending')
     try {
-      await emailjs.send(
-        'service_x92odoj',
-        'template_pum766k',
-        { name: form.name, email: form.email, message: form.message },
-        'lekPtoShq21k2CJVw'
-      )
-      setSent(true)
-      setForm({ name: '', email: '', message: '' })
-      setErrors({})
-      setTimeout(() => setSent(false), 3000)
+      await emailjs.send('service_x92odoj', 'template_pum766k', form, 'lekPtoShq21k2CJVw')
+      setForm(empty)
+      setStatus('sent')
     } catch {
-      setErrors({ submit: "Erreur lors de l'envoi. Réessayez." })
-    } finally {
-      setSending(false)
+      setStatus('error')
+    }
+  }
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setCopied(false)
     }
   }
 
   return (
-    <section id="contact" className="py-24 px-8 max-w-5xl mx-auto">
-      <SectionHeader tag="Contact" title="Travaillons" highlight="ensemble" />
-
-      <div className="grid md:grid-cols-2 gap-16 items-start">
-        {/* Info */}
-        <div className="reveal-left">
-          <p className="text-base-content/50 leading-relaxed mb-8 text-[0.95rem]">
-            Je suis toujours ouvert à de nouvelles opportunités, que ce soit un projet
-            freelance, une mission ou un poste en CDI ou CDD. N'hésitez pas à me contacter !
+    <section id="contact" className="on-panel section bg-panel text-white">
+      <div className="wrap grid gap-12 lg:grid-cols-2">
+        <div>
+          <h2 className="section-title">Parlons de votre projet</h2>
+          <p className="mt-4 max-w-[32rem] text-lg text-panel-soft">
+            Projet freelance, mission, CDI ou CDD : décrivez-moi votre besoin, je suis ouvert à de nouvelles
+            opportunités.
           </p>
-          <div className="flex flex-col gap-3">
-            {contactItems.map((item) => {
-              const card = (
-                <div
-                  key={item.label}
-                  className={`flex items-center gap-4 p-4 rounded-xl border border-base-content/10 bg-base-content/5 ${item.href ? 'hover:border-primary/30 transition-colors cursor-pointer' : ''}`}
+          <dl className="mt-10 space-y-6">
+            <div>
+              <dt className="text-panel-soft">E-mail</dt>
+              <dd className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a href={`mailto:${email}`} className={`break-all ${bigLink}`}>
+                  {email}
+                </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="min-h-[2.75rem] rounded-lg border border-white/50 px-3 font-semibold transition-colors hover:bg-white hover:text-night"
                 >
-                  <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.2), rgba(124,58,237,0.2))' }}
-                  >
-                    <img src={item.icon} alt={item.label} className="w-[18px] h-[18px] object-contain" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-base-content/40">{item.label}</div>
-                    <div className="text-sm font-medium text-base-content">{item.value}</div>
-                  </div>
-                </div>
-              )
-
-              if (item.href) {
-                return (
-                  <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="block">
-                    {card}
-                  </a>
-                )
-              }
-              return card
-            })}
-          </div>
+                  <span aria-live="polite">{copied ? 'Adresse copiée' : "Copier l'adresse"}</span>
+                </button>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-panel-soft">GitHub</dt>
+              <dd>
+                <a href={github.href} target="_blank" rel="noopener noreferrer" className={bigLink}>
+                  {github.label}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-panel-soft">Localisation</dt>
+              <dd className="text-xl font-semibold">Liberté 6, Dakar, Sénégal</dd>
+            </div>
+          </dl>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="reveal-right flex flex-col gap-4">
-          {[
-            { name: 'name', label: 'Nom', type: 'text', placeholder: 'Votre nom complet' },
-            { name: 'email', label: 'Email', type: 'email', placeholder: 'votre@email.com' },
-          ].map((f) => (
-            <div key={f.name} className="flex flex-col gap-1.5">
-              <label className="text-sm text-base-content/50 font-medium">{f.label}</label>
-              <input
-                type={f.type}
-                placeholder={f.placeholder}
-                value={form[f.name]}
-                onChange={(e) => { setForm({ ...form, [f.name]: e.target.value }); setErrors({ ...errors, [f.name]: '' }); }}
-                className={`input w-full bg-base-content/5 text-base-content placeholder-base-content/30 focus:border-primary focus:outline-none rounded-xl ${errors[f.name] ? 'border-error' : 'border-base-content/10'}`}
-              />
-              {errors[f.name] && <span className="text-xs text-error">{errors[f.name]}</span>}
-            </div>
-          ))}
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm text-base-content/50 font-medium">Message</label>
-            <textarea
-              rows={5}
-              placeholder="Décrivez votre projet..."
-              value={form.message}
-              onChange={(e) => { setForm({ ...form, message: e.target.value }); setErrors({ ...errors, message: '' }); }}
-              className={`textarea w-full bg-base-content/5 text-base-content placeholder-base-content/30 focus:border-primary focus:outline-none rounded-xl resize-none ${errors.message ? 'border-error' : 'border-base-content/10'}`}
-            />
-            {errors.message && <span className="text-xs text-error">{errors.message}</span>}
-          </div>
-
-          {errors.submit && <span className="text-sm text-error">{errors.submit}</span>}
-          <button
-            type="submit"
-            disabled={sending}
-            className="btn btn-primary w-full text-white border-none font-semibold mt-2 disabled:opacity-50"
-          >
-            {sending ? 'Envoi en cours...' : sent ? '✓ Message envoyé !' : 'Envoyer le message ✦'}
+        <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-5">
+          {fields.map(({ name, label, ...props }) => {
+            const Field = props.rows ? 'textarea' : 'input'
+            const errorId = `erreur-${name}`
+            return (
+              <div key={name}>
+                <label htmlFor={name} className="mb-1.5 block font-semibold">
+                  {label}
+                </label>
+                <Field
+                  id={name}
+                  name={name}
+                  value={form[name]}
+                  onChange={onChange}
+                  required
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={errors[name] ? errorId : undefined}
+                  className="field"
+                  {...props}
+                />
+                {errors[name] && (
+                  <p id={errorId} className="mt-1.5 font-medium text-sun">
+                    {errors[name]}
+                  </p>
+                )}
+              </div>
+            )
+          })}
+          <button type="submit" disabled={status === 'sending'} className="btn btn-sun w-full disabled:opacity-60 sm:w-auto">
+            {status === 'sending' ? 'Envoi en cours…' : 'Envoyer le message'}
           </button>
+          <p role="status" className="font-medium">
+            {status === 'sent' && 'Message envoyé. Je vous réponds par e-mail.'}
+            {status === 'error' && (
+              <span className="text-sun">
+                L&rsquo;envoi a échoué. Vérifiez votre connexion et réessayez, ou écrivez à {email}.
+              </span>
+            )}
+          </p>
         </form>
       </div>
     </section>

@@ -1,49 +1,47 @@
+import { useCallback, useRef, useState } from 'react'
 import { ThemeProvider } from './context/ThemeContext'
-import { useScrollReveal } from './hooks/useScrollReveal'
-import ParticleCanvas from './components/ParticleCanvas'
+import { useProjectHash } from './hooks/useProjectHash'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import About from './components/About'
+import Projects from './components/Projects'
+import ProjectDialog from './components/ProjectDialog'
 import Skills from './components/Skills'
-import Projects from './components/projects/Projects'
 import Experience from './components/Experience'
+import About from './components/About'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
-function AppContent() {
-  useScrollReveal()
-
-  return (
-    <div className="relative min-h-screen">
-      <ParticleCanvas />
-
-      <div
-        className="fixed top-0 right-0 w-[600px] h-[600px] rounded-full pointer-events-none z-0 opacity-20"
-        style={{ background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)', filter: 'blur(80px)', transform: 'translate(20%, -20%)' }}
-      />
-      <div
-        className="fixed bottom-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none z-0 opacity-15"
-        style={{ background: 'radial-gradient(circle, #3b82f6 0%, transparent 70%)', filter: 'blur(80px)', transform: 'translate(-20%, 20%)' }}
-      />
-
-      <div className="relative z-10">
-        <Navbar />
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Contact />
-        <Footer />
-      </div>
-    </div>
-  )
-}
-
 export default function App() {
+  const { project, open, close } = useProjectHash()
+  // Un seul filtre à la fois : un type de projet ou une compétence.
+  const [filter, setFilter] = useState({ kind: null, skill: null })
+  const projectsRef = useRef(null)
+
+  const showSkill = useCallback((skill) => {
+    setFilter({ kind: null, skill })
+    projectsRef.current?.focus({ preventScroll: true })
+    projectsRef.current?.scrollIntoView()
+  }, [])
+
   return (
     <ThemeProvider>
-      <AppContent />
+      <a
+        href="#projets"
+        className="sr-only z-50 rounded-lg bg-sun px-4 py-2 font-semibold text-night focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Aller aux projets
+      </a>
+      <Navbar />
+      <main>
+        <Hero onOpen={open} />
+        <Projects ref={projectsRef} filter={filter} onFilter={setFilter} onOpen={open} />
+        <Skills onSelect={showSkill} />
+        <Experience onOpen={open} />
+        <About />
+        <Contact />
+      </main>
+      <Footer />
+      {project && <ProjectDialog key={project.slug} project={project} onOpen={open} onClose={close} />}
     </ThemeProvider>
   )
 }

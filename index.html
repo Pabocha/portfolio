@@ -9,17 +9,32 @@
     <meta name="keywords" content="développeur full-stack, react, django, flutter, portfolio, web developer, Dakar" />
     <meta name="author" content="Pablo" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" />
+
+    <!-- Thème appliqué avant l'affichage pour éviter un flash -->
+    <script>
+      try {
+        var saved = localStorage.getItem('portfolio-theme')
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light')
+      } catch {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
+
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Pablo.dev — Développeur Full-Stack" />
-    <meta property="og:description" content="Applications web et mobile modernes, du backend robuste aux interfaces qui captivent." />
+    <meta property="og:description" content="Applications web et mobiles, de l'API à l'écran, pour des entreprises et des associations en Afrique." />
     <meta property="og:url" content="https://portfolio-zeta-snowy.vercel.app/" />
     <meta property="og:locale" content="fr_FR" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Pablo.dev — Développeur Full-Stack" />
-    <meta name="twitter:description" content="Applications web et mobile modernes, du backend robuste aux interfaces qui captivent." />
+    <meta name="twitter:description" content="Applications web et mobiles, de l'API à l'écran, pour des entreprises et des associations en Afrique." />
   </head>
   <body>
     <div id="root"></div>
