@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
-import { email, github } from '../data/profile'
+import { email, github, resume } from '../data/profile'
 
 const empty = { name: '', email: '', message: '' }
 const fields = [
@@ -93,6 +93,14 @@ export default function Contact() {
               <dd>
                 <a href={github.href} target="_blank" rel="noopener noreferrer" className={bigLink}>
                   {github.label}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-panel-soft">CV</dt>
+              <dd>
+                <a href={resume.href} download className={bigLink}>
+                  {resume.label}
                 </a>
               </dd>
             </div>

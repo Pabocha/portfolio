@@ -1,4 +1,6 @@
 import { findProject } from '../data/projects'
+import { resume } from '../data/profile'
+import Icon from './Icon'
 
 const web = findProject('e-commerce-web')
 const mobile = findProject('e-commerce-mobile')
@@ -21,6 +23,13 @@ export default function Hero({ onOpen }) {
             </a>
             <a href="#contact" className="btn border border-white/50 text-white hover:bg-white hover:text-night">
               Me contacter
+            </a>
+            <a
+              href={resume.href}
+              download
+              className="btn border border-white/50 text-white hover:bg-white hover:text-night"
+            >
+              <Icon name="download" size={18} /> Mon CV
             </a>
           </div>
           <p className="mt-8 flex items-center gap-2.5 text-panel-soft">

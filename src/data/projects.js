@@ -32,6 +32,28 @@ export const projects = [
     demo: 'https://bricolibe.com/',
   },
   {
+    slug: 'ozali',
+    kind: 'web',
+    title: "Ozali, CV assisté par l'IA",
+    summary: "Créateur de CV et de lettres de motivation où l'IA réécrit les phrases, décrypte les offres et adapte le CV au poste.",
+    details:
+      "Ozali accompagne toute la recherche d'emploi : créer ou importer son CV, l'adapter à une offre, rédiger sa lettre et suivre ses candidatures. L'IA propose et l'utilisateur décide : chaque modification est acceptée ou refusée une par une. Le projet part du logiciel libre Reactive Resume (licence MIT), que j'ai repris et transformé : nouvelle identité, nouveaux modèles, fonctions d'IA, import et abonnements.",
+    highlights: [
+      "Réécriture d'une phrase par l'IA en trois versions : percutante, plus claire ou plus courte",
+      "Décryptage d'une offre d'emploi : compétences implicites, mots-clés et priorités du recruteur",
+      "Assistant IA qui adapte le CV à une offre et propose des modifications à valider",
+      "Relecture du CV et brouillon de lettre de motivation générés par l'IA",
+      "Plusieurs fournisseurs d'IA possibles, dont un modèle local avec Ollama",
+      "Import des CV PDF et Word, qui fonctionne aussi sans IA",
+      "Abonnements en francs CFA et paiement mobile money avec pawaPay",
+    ],
+    challenge:
+      "Le défi était d'obtenir une IA utile qui n'invente rien. Un chiffre absent devient un champ à compléter, comme [X %], les citations qui ne figurent pas dans l'offre sont écartées et les coordonnées sont retirées avant l'envoi au modèle. Chaque appel est mesuré, et les crédits d'IA sont remboursés quand un appel échoue.",
+    tech: ['React', 'TypeScript', 'AI SDK', 'Ollama', 'Hono', 'PostgreSQL', 'Redis', 'Tailwind CSS', 'pawaPay'],
+    images: images('ozali1', 'ozali2', 'ozali4', 'ozali3'),
+    status: 'En développement',
+  },
+  {
     slug: 'eatsafe',
     kind: 'mobile',
     title: "EatSafe",
